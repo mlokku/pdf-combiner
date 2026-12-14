@@ -17,18 +17,17 @@
 '''
 
 from pikepdf import Pdf
-from glob import glob
-import os
+from pathlib import Path
+from argparse import ArgumentParser
 
-def get_pdf_files(order_file:str|None = None)->list[str]:
-    if order_file and os.path.exists(order_file):
-        with open(order_file, 'r') as f:
-            pdf_files = [line.strip() for line in f if line.strip().lower().endswith('.pdf')]
-    else:
-        pdf_files = sorted(glob("*.pdf"))
-    return pdf_files
 
-def merge_pdfs(pdf_files:list[str], output_file:str = 'merged.pdf')->None:
+def parse_orderfile(path:Path)->list[Path]:
+    with open(path,'r',encoding='utf-8') as f:
+        files = [Path(fname) for line in f if (fname := line.strip()).endswith('.pdf')]
+    return files
+
+
+def merge_pdfs(pdf_files:list[Path], output_file:Path)->None:
     merger = Pdf.new()
     for pdf in pdf_files:
         src = Pdf.open(pdf)
@@ -36,11 +35,35 @@ def merge_pdfs(pdf_files:list[str], output_file:str = 'merged.pdf')->None:
     merger.save(output_file)
     merger.close()
 
+
 def main():
-    order_file = 'order.txt'
-    pdf_files = get_pdf_files(order_file)
+    parser = ArgumentParser(
+        prog='pdf-combiner',
+        description='CLI tool to merge PDFs',
+        epilog='github.com/mlokku/pdf-combiner'
+    )
+    parser.add_argument(
+        'path',
+        help='path to output PDF file, defaults to merged.pdf',
+        type=str,
+        default='merged.pdf'
+    )
+    parser.add_argument(
+        '--orderfile', 
+        help='path to file containing the merge order, defaults to order.txt',
+        type=str,
+        default='order.txt'
+    )
+    args = parser.parse_args()
+
+    if (of_name := Path(args.orderfile)).is_file():
+        pdf_files = parse_orderfile(of_name)
+    else:
+        pdf_files = list(Path.cwd().glob('*.pdf'))
+
     if pdf_files:
-        merge_pdfs(pdf_files)
+        merge_pdfs(pdf_files, Path(args.path))
+
 
 if __name__ == '__main__':
     main()
