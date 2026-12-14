@@ -16,7 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 '''
 
-import pymupdf
+from pikepdf import Pdf
+from glob import glob
 import os
 
 def get_pdf_files(order_file:str|None = None)->list[str]:
@@ -24,13 +25,14 @@ def get_pdf_files(order_file:str|None = None)->list[str]:
         with open(order_file, 'r') as f:
             pdf_files = [line.strip() for line in f if line.strip().lower().endswith('.pdf')]
     else:
-        pdf_files = sorted([file for file in os.listdir() if file.lower().endswith('.pdf')])
+        pdf_files = sorted(glob("*.pdf"))
     return pdf_files
 
 def merge_pdfs(pdf_files:list[str], output_file:str = 'merged.pdf')->None:
-    merger = pymupdf.open()
+    merger = Pdf.new()
     for pdf in pdf_files:
-        merger.insert_pdf(pymupdf.open(pdf))
+        src = Pdf.open(pdf)
+        merger.pages.extend(src.pages)
     merger.save(output_file)
     merger.close()
 

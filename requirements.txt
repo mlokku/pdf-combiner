@@ -1,1 +1,1 @@
-pymupdf
+pikepdf>=10.18.0
