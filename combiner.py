@@ -43,7 +43,7 @@ def main():
         epilog='github.com/mlokku/pdf-combiner'
     )
     parser.add_argument(
-        'path',
+        '--path',
         help='path to output PDF file, defaults to merged.pdf',
         type=str,
         default='merged.pdf'
