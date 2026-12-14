@@ -1,6 +1,6 @@
 '''
-    pdf-combiner is a tool that concatenates PDF files in the current directory
-    Copyright (C) 2025  Manasseh Lokku
+    pdf-combiner is a tool that merges PDF files
+    Copyright (C) 2026  Manasseh Lokku
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,29 +16,54 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 '''
 
-import pymupdf
-import os
+from pikepdf import Pdf
+from pathlib import Path
+from argparse import ArgumentParser
 
-def get_pdf_files(order_file=None):
-    if order_file and os.path.exists(order_file):
-        with open(order_file, 'r') as f:
-            pdf_files = [line.strip() for line in f if line.strip().lower().endswith('.pdf')]
-    else:
-        pdf_files = sorted([file for file in os.listdir() if file.lower().endswith('.pdf')])
-    return pdf_files
 
-def merge_pdfs(pdf_files, output_file='merged.pdf'):
-    merger = pymupdf.open()
+def parse_orderfile(path:Path)->list[Path]:
+    with open(path,'r',encoding='utf-8') as f:
+        files = [Path(fname) for line in f if (fname := line.strip()).endswith('.pdf')]
+    return files
+
+
+def merge_pdfs(pdf_files:list[Path], output_file:Path)->None:
+    merger = Pdf.new()
     for pdf in pdf_files:
-        merger.insert_pdf(pymupdf.open(pdf))
+        src = Pdf.open(pdf)
+        merger.pages.extend(src.pages)
     merger.save(output_file)
     merger.close()
 
+
 def main():
-    order_file = 'order.txt'
-    pdf_files = get_pdf_files(order_file)
+    parser = ArgumentParser(
+        prog='pdf-combiner',
+        description='CLI tool to merge PDFs',
+        epilog='github.com/mlokku/pdf-combiner'
+    )
+    parser.add_argument(
+        'path',
+        help='path to output PDF file, defaults to merged.pdf',
+        type=str,
+        default='merged.pdf'
+    )
+    parser.add_argument(
+        '--orderfile', 
+        help='path to file containing the merge order, defaults to order.txt',
+        type=str,
+        default='order.txt'
+    )
+    args = parser.parse_args()
+
+    if (of_name := Path(args.orderfile)).is_file():
+        pdf_files = parse_orderfile(of_name)
+    else:
+        pdf_files = list(Path.cwd().glob('*.pdf'))
+
     if pdf_files:
-        merge_pdfs(pdf_files)
+        merge_pdfs(pdf_files, Path(args.path))
+
 
 if __name__ == '__main__':
     main()
