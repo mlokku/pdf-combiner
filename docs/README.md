@@ -3,7 +3,7 @@ A one-click tool to merge several PDF files into one.
 
 ## Instructions
 ```
-python combiner.py --orderfile <ORDERFILE> path
+python combiner.py --orderfile <ORDERFILE> --path <PATH>
 ```
 ### Order PDFs (Optional)
 You may optionally use an orderfile to specify the order of the PDFs in
@@ -22,4 +22,4 @@ arbitrary name using the `--orderfile` option.
 2. Run `combiner.py` in the same directory as the source PDFs
 
 The default output path is `merged.pdf`, but you may pass a custom
-filename using the `path` argument.
+filename using the `--path` option.
