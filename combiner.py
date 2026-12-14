@@ -1,6 +1,6 @@
 '''
-    pdf-combiner is a tool that concatenates PDF files in the current directory
-    Copyright (C) 2025  Manasseh Lokku
+    pdf-combiner is a tool that merges PDF files
+    Copyright (C) 2026  Manasseh Lokku
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 import pymupdf
 import os
 
-def get_pdf_files(order_file=None):
+def get_pdf_files(order_file:str|None = None)->list[str]:
     if order_file and os.path.exists(order_file):
         with open(order_file, 'r') as f:
             pdf_files = [line.strip() for line in f if line.strip().lower().endswith('.pdf')]
@@ -27,7 +27,7 @@ def get_pdf_files(order_file=None):
         pdf_files = sorted([file for file in os.listdir() if file.lower().endswith('.pdf')])
     return pdf_files
 
-def merge_pdfs(pdf_files, output_file='merged.pdf'):
+def merge_pdfs(pdf_files:list[str], output_file:str = 'merged.pdf')->None:
     merger = pymupdf.open()
     for pdf in pdf_files:
         merger.insert_pdf(pymupdf.open(pdf))
