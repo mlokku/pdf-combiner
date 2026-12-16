@@ -21,30 +21,41 @@ from yaml import safe_load
 from io import TextIOWrapper
 from helpers.types import Schema
 
+
+def inters(a:int, b:int)->list[int]:
+    if b > a:
+        return list(range(a-1,b))
+    else:
+        return list(range(b-1,a))
+
+
 def parse_page_string (string:str)->list[int]:
-    bounds = string.split("-")
+    try:
+        return [int(string)-1]
+    except:
+        bounds = string.split("-")
+        result:list[int] = []
     
-    if len(bounds) == 1:
-        return [int(bounds[0])]
+    for i in range(1,len(bounds)):
+        result.extend(inters(
+            int(bounds[i-1]),
+            int(bounds[i])
+        ))
     
-    lower = int(bounds[0])
-    upper = int(bounds[1])
-    spread:list[int] = []
+    return result
 
-    for i in range(lower,upper):
-        spread.append(i)
-    spread.append(upper)
-    
-    return spread
 
-def parse_page_block (block:str)->list[int]:
-    result:list[int] = []
-    sections = block.split(",")
-
+def parse_page_block (block:str|int)->list[int]:
+    if isinstance(block,int):
+        return [block-1]
+    else:
+        sections = block.split(",")
+        result:list[int] = []
     for s in sections:
         result.extend(parse_page_string(s))
 
     return result
+
 
 def parse_yaml(file:TextIOWrapper)->Schema:
     data = safe_load(file)
@@ -56,7 +67,7 @@ def parse_yaml(file:TextIOWrapper)->Schema:
     for key,value in data['files'].items():
         subsection = None
         if value is not None:
-            subsection = parse_page_block(str(value))
+            subsection = parse_page_block(value)
         
         template['files'][key] = subsection
 

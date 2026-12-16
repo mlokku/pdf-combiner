@@ -32,23 +32,14 @@ files:
 ```
 
 ### Page Selection
-An arbitrary number of pages can be selected from a file by
-mixing and matching single pages and ranges of multiple pages.
-However, there are certain limitations in specifying the
-particular pages to draw frim a file. As such, a `file:`
-directive specifies which pages to draw, and includes a single
-copy of each in ascending order.
+An arbitrary selection and order of pages can be specified from
+a file by listing single pages and ranges seperated by commas.
+Pages will appear in the order they are listed.
 
-#### Duplicates
-Duplicate pages in a single block are ignored. `file1: 1,5,6-8`,
-and `file1: 1,5,6,6,7,8,6-8` will result in identical output.
-
-#### Ordering Within a File
-Pages from a file are always processed in aschending order.
-`file1: 1,3,6-8` and `file1: 6-8,1,3` produce identical outputs.
-
-#### Valid Ranges
-A range of pages must include two numbers seperated by the '-'
-(`0x2D`) character. The smaller number must appear before the
-larger. `file1: 4-9` is valid, while `file1: 9-4` and `file1:4-9-12`
-will result in undefined behaviour.
+#### Valid ranges
+Ranges are shorthand to specify several pages without listing 
+them. A range consists of 2 numbers seperated by a "-" (U+002D)
+character. If the first number is greater than the second, the
+pages will be listed in reverse order. Ranges can be chained
+together. `2-6-4` is shorthand for `2-6,6-4`. and by extension
+`2,3,4,5,6,6,5,4`.  
