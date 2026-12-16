@@ -26,7 +26,7 @@ def inters(a:int, b:int)->list[int]:
     if b > a:
         return list(range(a-1,b))
     else:
-        return list(range(b-1,a))
+        return list(range(a-1,b-2,-1))
 
 
 def parse_page_string (string:str)->list[int]:
