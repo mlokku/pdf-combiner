@@ -16,24 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 '''
 
-from pikepdf import Pdf
 from pathlib import Path
 from argparse import ArgumentParser
-
-
-def parse_orderfile(path:Path)->list[Path]:
-    with open(path,'r',encoding='utf-8') as f:
-        files = [Path(fname) for line in f if (fname := line.strip()).endswith('.pdf')]
-    return files
-
-
-def merge_pdfs(pdf_files:list[Path], output_file:Path)->None:
-    merger = Pdf.new()
-    for pdf in pdf_files:
-        src = Pdf.open(pdf)
-        merger.pages.extend(src.pages)
-    merger.save(output_file)
-    merger.close()
+from helpers import process_schema,parse_yaml
 
 
 def main():
@@ -43,26 +28,18 @@ def main():
         epilog='github.com/mlokku/pdf-combiner'
     )
     parser.add_argument(
-        '--path',
-        help='path to output PDF file, defaults to merged.pdf',
+        'schema',
+        help='the YAML file with the merge schema',
         type=str,
-        default='merged.pdf'
-    )
-    parser.add_argument(
-        '--orderfile', 
-        help='path to file containing the merge order, defaults to order.txt',
-        type=str,
-        default='order.txt'
     )
     args = parser.parse_args()
 
-    if (of_name := Path(args.orderfile)).is_file():
-        pdf_files = parse_orderfile(of_name)
-    else:
-        pdf_files = list(Path.cwd().glob('*.pdf'))
+    with open (Path(args.schema), 'r', encoding='utf-8') as f:
+        schema = parse_yaml(f)
 
-    if pdf_files:
-        merge_pdfs(pdf_files, Path(args.path))
+    result = process_schema(schema)
+    result.save(Path(schema['output']))
+    result.close()
 
 
 if __name__ == '__main__':
