@@ -1,25 +1,54 @@
 # pdf-combiner
 A one-click tool to merge several PDF files into one.
 
-## Instructions
+## Usage
 ```
-python combiner.py --orderfile <ORDERFILE> --path <PATH>
+python combiner.py SCHEMA_FILE
 ```
-### Order PDFs (Optional)
-You may optionally use an orderfile to specify the order of the PDFs in
-the merged file. Place each file name on a separate line and the PDFs will
-be merged in that order. Ensure the file names contain the .pdf extension.
+or
+```
+combiner.exe SCHEMA_FILE
+```
 
-The default path for an orderfile is `order.txt`, but you may pass an 
-arbitrary name using the `--orderfile` option.
+## Schema File
+The program requires a schema file in YAML to define the merge
+behaviour. A minimal schema file would look like this.
+```yaml
+output: output_file_path
+files:
+    file1:
+    file2:
+```
+The schmea above concatenates `file1` and `file2` and saves the
+result in `output_file_path`. For more control over merge
+behaviour, you can choose to only select a subset of pages from
+a file. The schema below places `file2` below pages 1, 4, 6, 7,
+8, and 9 from `file1`.
+```yaml
+output: output_file_path
+files:
+    file1: 1,4,6-9
+    file2:
+```
 
-### Compiled Binary
- 1. Place the executable in same directory as the source PDFs
- 2. Run the executable
+### Page Selection
+An arbitrary number of pages can be selected from a file by
+mixing and matching single pages and ranges of multiple pages.
+However, there are certain limitations in specifying the
+particular pages to draw frim a file. As such, a `file:`
+directive specifies which pages to draw, and includes a single
+copy of each in ascending order.
 
-### Python Script
-1. Run `pip install pymupdf`
-2. Run `combiner.py` in the same directory as the source PDFs
+#### Duplicates
+Duplicate pages in a single block are ignored. `file1: 1,5,6-8`,
+and `file1: 1,5,6,6,7,8,6-8` will result in identical output.
 
-The default output path is `merged.pdf`, but you may pass a custom
-filename using the `--path` option.
+#### Ordering Within a File
+Pages from a file are always processed in aschending order.
+`file1: 1,3,6-8` and `file1: 6-8,1,3` produce identical outputs.
+
+#### Valid Ranges
+A range of pages must include two numbers seperated by the '-'
+(`0x2D`) character. The smaller number must appear before the
+larger. `file1: 4-9` is valid, while `file1: 9-4` and `file1:4-9-12`
+will result in undefined behaviour.
