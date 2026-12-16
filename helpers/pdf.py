@@ -16,21 +16,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 '''
 
-from pikepdf import Page,Pdf
+from pikepdf import Pdf
 from helpers.types import Schema
 from pathlib import Path
 
-def pdf_extract_pages(file:Pdf, page_list:list[int])->Pdf:
-    output:list[Page] = []
-
-    for i,p in enumerate(file.pages):
-        if (i+1) in page_list:
-            output.append(p)
-
-    result = Pdf.new()
-    result.pages.extend(output)
-
-    return result
 
 def process_schema(schema:Schema)->Pdf:
     output = Pdf.new()
@@ -40,6 +29,6 @@ def process_schema(schema:Schema)->Pdf:
             if val is None:
                 output.pages.extend(source.pages)
             else:
-                output.pages.extend(pdf_extract_pages(source,val).pages)
+                output.pages.extend([source.pages[i] for i in val])
 
     return output
